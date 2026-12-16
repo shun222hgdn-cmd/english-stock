@@ -78,9 +78,10 @@ export function parseCsv(text) {
 
 /**
  * 行の先頭の番号を外す（「1. 」「2) 」「3、」「(4) 」「⑤」など）。取り込む内容には番号を入れない。
- * 「1.5 times」のような英語は崩さないよう、「.」「:」のあとは空白があるときだけ番号とみなす。
+ * 桁数は6桁まで、全角数字も可。「1474.disarmament」のように空白がなくても外す。
+ * 「1.5 times」「1:30」のような英語は崩さないよう、「.」「:」のすぐあとが数字なら番号とみなさない。
  */
-const stripNumber = (text) => text.replace(/^\s*(?:\(?\d{1,5}(?:[.:]\s+|[)）、．：]\s*)|[\u2460-\u2473]\s*)/, '')
+const stripNumber = (text) => text.replace(/^\s*(?:[(（]?[0-9０-９]{1,6}(?:[.:．：]\s*(?=[^\s0-9０-９])|[)）、]\s*)|[\u2460-\u2473]\s*)/, '')
 
 /** 区切り（| またはタブ）の行を、セルの配列にする。表の行（| a | b |）の両端の | と、番号だけの列も外す */
 function splitLine(line) {
@@ -93,7 +94,7 @@ function splitLine(line) {
     cells = text.split('|').map((c) => c.trim())
   }
   // 表の左端の「番号」の列（1 / # / No. / 番号）は読み飛ばす
-  if (cells.length >= 3 && /^(\d{1,5}\.?|#|no\.?|番号)$/i.test(cells[0])) cells.shift()
+  if (cells.length >= 3 && /^([0-9０-９]{1,6}[.．]?|#|no\.?|番号)$/i.test(cells[0])) cells.shift()
   cells[0] = stripNumber(cells[0])
   return cells
 }

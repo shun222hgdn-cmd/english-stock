@@ -126,3 +126,16 @@ test('4桁以上の番号も取り込まない（1103. monopoly は単語のま�
     ['civic', 'word', '形容詞'],
   ])
 })
+
+test('番号のあとに空白がない・全角数字でも番号を外す', () => {
+  const { rows } = parseBulkText(`1475.functional | 機能的な | 形容詞 |
+１４７６. civic | 市民の | 形容詞 |
+1477． subtract | 差し引く | 動詞 |
+1:30 | 1時半`)
+  assert.deepEqual(rows.map((r) => [r.english, r.category, r.part_of_speech]), [
+    ['functional', 'word', '形容詞'],
+    ['civic', 'word', '形容詞'],
+    ['subtract', 'word', '動詞'],
+    ['1:30', 'word', null],
+  ])
+})
