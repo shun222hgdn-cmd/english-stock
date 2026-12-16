@@ -114,3 +114,15 @@ test('番号に見えても英語の一部なら消さない（1.5 times）', ()
   const { rows } = parseBulkText('1.5 times | 1.5倍')
   assert.equal(rows[0].english, '1.5 times')
 })
+
+test('4桁以上の番号も取り込まない（1103. monopoly は単語のまま）', () => {
+  const { rows, errors } = parseBulkText(`1103. monopoly | 独占、専売 | 名詞 |
+1478. fall away | 弱まる、減少する、離れる | |
+12345. civic | 市民の | 形容詞`)
+  assert.deepEqual(errors, [])
+  assert.deepEqual(rows.map((r) => [r.english, r.category, r.part_of_speech]), [
+    ['monopoly', 'word', '名詞'],
+    ['fall away', 'phrase', null],
+    ['civic', 'word', '形容詞'],
+  ])
+})
